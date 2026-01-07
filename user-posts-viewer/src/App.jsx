@@ -13,33 +13,53 @@ function App() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("https://jsonplaceholder.typicode.com/users")
-  })
+    fetch("https://jsonplaceholder.typicode.com/users", {
+      signal:controller.signal,
+    })
+    .then((res) => res.json())
+    .then(setUsers);
+    return () => controller.abort();
+  },[]);
+
+  useEffect(() => {
+    if(!userId) return;
+    const controller = new AbortController();
+    setLoading(true);
+
+
+    fetch(`https://jsonplaceholder.typicode.com/posts?userId={userId}`, {
+      signal:controller.signal,
+    })
+    .then((res) => res/json())
+    .then(setposts)
+    .finally(() => setLoading(false));
+
+    return () => controller.abort();
+  },[userId]);
+
+  const sortedPosts = [...posts].sort((a,b) => sort === "asc" ?
+a.title.localeCompare(b.title) :
+b.title.localeCompare(a.title)
+);
+
+
 
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+   <div className='container'>
+    <h2>User-Posts</h2>
+    <select value={userId} onChange={(e) => setUserId(e.target.value)}>
+      <option value="">Select a user...</option>
+      {users.map((u) => (
+        <option key={u.id} value={u.id}>
+          {u.name}
+        </option>
+      ))}
+    </select>
+
+    {!userId && <p>
+      Please select a user</p>}
+   </div>
   )
 }
 
